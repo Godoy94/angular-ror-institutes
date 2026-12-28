@@ -1,0 +1,78 @@
+<main class="page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Salvas neste navegador</p>
+      <h1>Instituições favoritas</h1>
+      <p class="hero__text">
+        {{ favoritesService.count() }}
+        {{ favoritesService.count() === 1 ? 'instituição favorita' : 'instituições favoritas' }}
+        @if (byType().length) {
+          ·
+          @for (t of byType(); track t.label; let last = $last) {
+            {{ t.count }} {{ t.label }}{{ last ? '' : ', ' }}
+          }
+        }
+      </p>
+    </div>
+    <a class="btn btn--ghost" routerLink="/">← Voltar ao diretório</a>
+  </section>
+
+  @if (!favoritesService.count()) {
+    <div class="state panel">
+      <span aria-hidden="true">★</span>
+      <p>Você ainda não tem favoritas. No diretório, clique na estrela de uma instituição para salvá-la aqui.</p>
+      <a class="btn btn--primary" routerLink="/">Explorar instituições</a>
+    </div>
+  } @else {
+    <section class="panel toolbar" aria-label="Filtros das favoritas">
+      <label class="field field--grow">
+        <span>Filtrar favoritas</span>
+        <input type="search" [formControl]="search" placeholder="Nome, sigla, cidade ou país" />
+      </label>
+      <label class="field">
+        <span>País</span>
+        <select [formControl]="country">
+          <option value="">Todos</option>
+          @for (c of countries(); track c.code) {
+            <option [value]="c.code">{{ c.name }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="btn btn--danger" (click)="clear()">
+        {{ confirmClear() ? 'Confirmar limpeza' : 'Limpar favoritas' }}
+      </button>
+    </section>
+
+    @if (!filtered().length) {
+      <div class="state panel">
+        <span aria-hidden="true">🧹</span>
+        <p>Nenhuma favorita corresponde aos filtros.</p>
+      </div>
+    } @else {
+      <ul class="cards cards--grid">
+        @for (item of filtered(); track item.id) {
+          <li class="card">
+            <div class="card__top">
+              <span class="card__flag" aria-hidden="true">{{ flagEmoji(item.countryCode) }}</span>
+              <span class="badge">{{ item.rorId }}</span>
+            </div>
+            <h2 class="card__title"><a [href]="item.id" target="_blank" rel="noopener">{{ item.name }}</a></h2>
+            <p class="card__place">{{ item.city }} · {{ item.countryName }}</p>
+            <p class="card__place">📍 {{ formatCoordinates(item.lat, item.lng) }}</p>
+            <div class="card__meta">
+              @for (t of item.types; track t) {
+                <span class="badge badge--soft">{{ typeLabel(t) }}</span>
+              }
+            </div>
+            <div class="card__actions">
+              @if (item.website; as site) {
+                <a class="btn btn--link" [href]="site" target="_blank" rel="noopener">Site ↗</a>
+              }
+              <button type="button" class="btn btn--danger" (click)="remove(item.id)">Remover</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</main>

@@ -1,16 +1,16 @@
 :root {
-  --bg: #f2f8fa;
+  --bg: #f3f8f7;
   --surface: #ffffff;
-  --surface-2: #e6f4f7;
-  --border: #d2e6ec;
-  --text: #0c2530;
-  --muted: #4f6b76;
-  --accent: #0e7490;
-  --accent-dark: #155e75;
-  --accent-soft: #cffafe;
+  --surface-2: #e6f5f3;
+  --border: #d3e7e4;
+  --text: #0f2422;
+  --muted: #4d6b67;
+  --accent: #0f766e;
+  --accent-dark: #115e59;
+  --accent-soft: #ccfbf1;
   --danger: #b42318;
   --danger-soft: #fee4e2;
-  --shadow: 0 12px 30px rgba(14, 116, 144, 0.08);
+  --shadow: 0 12px 30px rgba(15, 118, 110, 0.08);
   --radius: 18px;
   color-scheme: light;
 }
@@ -60,7 +60,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(14, 116, 144, 0.35);
+  outline: 3px solid rgba(15, 118, 110, 0.35);
   outline-offset: 2px;
 }
 

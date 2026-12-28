@@ -1,0 +1,246 @@
+<main class="page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Research Organization Registry · ROR</p>
+      <h1>Diretório global de universidades e centros de pesquisa</h1>
+      <p class="hero__text">
+        Explore organizações de pesquisa do mundo todo, filtre por país e tipo, veja links institucionais e coordenadas e
+        salve suas instituições favoritas.
+      </p>
+    </div>
+    <a class="hero__saved" routerLink="/favoritas">
+      <span aria-hidden="true">★</span>
+      <span><strong>{{ favoritesService.count() }}</strong> favoritas</span>
+    </a>
+  </section>
+
+  <section class="panel search" aria-labelledby="search-title">
+    <h2 id="search-title" class="sr-only">Busca de instituições</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="search__row">
+        <label class="field field--grow">
+          <span>Nome, sigla ou termo</span>
+          <input type="search" formControlName="query" placeholder="Ex.: universidade, USP, Fiocruz" autocomplete="off" />
+        </label>
+        <button type="submit" class="btn btn--primary" [disabled]="loading()">
+          {{ loading() ? 'Buscando…' : 'Buscar' }}
+        </button>
+      </div>
+      <div class="search__filters">
+        <label class="field">
+          <span>País</span>
+          <select formControlName="country" (change)="changeFilter()">
+            <option value="">Todos os países</option>
+            @for (c of countries(); track c.id) {
+              <option [value]="c.id">{{ c.label }} ({{ formatNumber(c.count) }})</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Tipo de organização</span>
+          <select formControlName="type" (change)="changeFilter()">
+            <option value="">Todos os tipos</option>
+            @for (t of types(); track t.id) {
+              <option [value]="t.id">{{ t.label }} ({{ formatNumber(t.count) }})</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Refinar nesta página</span>
+          <input type="search" [formControl]="refine" placeholder="Nome, cidade ou sigla" />
+        </label>
+        <div class="field field--action">
+          <span aria-hidden="true">&nbsp;</span>
+          <button type="button" class="btn btn--ghost" (click)="clearFilters()">Limpar filtros</button>
+        </div>
+      </div>
+    </form>
+    <div class="chips" aria-label="Sugestões de busca">
+      <span class="chips__label">Sugestões:</span>
+      @for (s of suggestions; track s) {
+        <button type="button" class="chip" (click)="useSuggestion(s)">{{ s }}</button>
+      }
+    </div>
+  </section>
+
+  <div class="layout" [class.layout--detail]="!!selected()">
+    <section class="results" aria-labelledby="results-title" [attr.aria-busy]="loading()">
+      <div class="results__head">
+        <h2 id="results-title">
+          @if (!loading() && !error()) {
+            {{ formatNumber(total()) }} instituições
+            @if (searchedQuery()) {
+              para “{{ searchedQuery() }}”
+            }
+          } @else {
+            Instituições
+          }
+        </h2>
+        @if (items().length && !loading()) {
+          <span class="muted">{{ items().length }} nesta página · {{ countryCount() }} países</span>
+        }
+      </div>
+
+      @if (loading()) {
+        <div class="state" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Consultando o registro ROR…</p>
+        </div>
+      } @else if (error(); as msg) {
+        <div class="state state--error" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          <p>{{ msg }}</p>
+          <button type="button" class="btn btn--primary" (click)="retry()">Tentar novamente</button>
+        </div>
+      } @else if (!items().length) {
+        <div class="state">
+          <span aria-hidden="true">🏛️</span>
+          <p>Nenhuma instituição encontrada. Tente outro termo ou remova os filtros de país e tipo.</p>
+        </div>
+      } @else if (!visibleItems().length) {
+        <div class="state">
+          <span aria-hidden="true">🧹</span>
+          <p>Nenhuma instituição desta página corresponde ao refinamento.</p>
+        </div>
+      } @else {
+        <ul class="cards cards--grid">
+          @for (item of visibleItems(); track item.id) {
+            <li class="card" [class.card--active]="selected()?.id === item.id">
+              <div class="card__top">
+                <span class="card__flag" aria-hidden="true">{{ flagEmoji(item.countryCode) }}</span>
+                <button
+                  type="button"
+                  class="star"
+                  [class.star--on]="favoritesService.isFavorite(item.id)"
+                  [attr.aria-pressed]="favoritesService.isFavorite(item.id)"
+                  [attr.aria-label]="(favoritesService.isFavorite(item.id) ? 'Remover ' : 'Favoritar ') + item.name"
+                  (click)="toggleFavorite(item)"
+                >
+                  {{ favoritesService.isFavorite(item.id) ? '★' : '☆' }}
+                </button>
+              </div>
+              <h3 class="card__title">
+                <button type="button" class="link-button" (click)="select(item)">{{ item.name }}</button>
+              </h3>
+              @if (item.acronym) {
+                <p class="card__acronym">{{ item.acronym }}</p>
+              }
+              <p class="card__place">{{ item.city }}@if (item.region) {, {{ item.region }}} · {{ item.countryName }}</p>
+              <div class="card__meta">
+                @for (t of item.types; track t) {
+                  <span class="badge badge--soft">{{ typeLabel(t) }}</span>
+                }
+                @if (item.established) {
+                  <span class="muted">desde {{ item.established }}</span>
+                }
+              </div>
+              <div class="card__actions">
+                <button type="button" class="btn btn--ghost" (click)="select(item)">
+                  {{ selected()?.id === item.id ? 'Ocultar detalhes' : 'Ver detalhes' }}
+                </button>
+                @if (item.website; as site) {
+                  <a class="btn btn--link" [href]="site" target="_blank" rel="noopener">Site ↗</a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (pages() > 1) {
+          <nav class="pager" aria-label="Paginação dos resultados">
+            <button type="button" class="btn" (click)="goToPage(page() - 1)" [disabled]="page() === 1">← Anterior</button>
+            <span>Página {{ page() }} de {{ formatNumber(pages()) }}</span>
+            <button type="button" class="btn" (click)="goToPage(page() + 1)" [disabled]="page() >= pages()">
+              Próxima →
+            </button>
+          </nav>
+        }
+      }
+    </section>
+
+    @if (selected(); as item) {
+      <aside class="panel detail" aria-labelledby="detail-title">
+        <div class="detail__head">
+          <p class="eyebrow">Ficha institucional</p>
+          <button type="button" class="icon-btn" (click)="selected.set(null)" aria-label="Fechar detalhes">✕</button>
+        </div>
+        <h2 id="detail-title">{{ flagEmoji(item.countryCode) }} {{ item.name }}</h2>
+        @if (item.aliases.length) {
+          <p class="muted">Também conhecida como: {{ item.aliases.join('; ') }}</p>
+        }
+        <dl class="detail__list">
+          <div>
+            <dt>ROR ID</dt>
+            <dd><a [href]="item.id" target="_blank" rel="noopener">{{ item.rorId }} ↗</a></dd>
+          </div>
+          <div>
+            <dt>Local</dt>
+            <dd>{{ item.city }}@if (item.region) {, {{ item.region }}} · {{ item.countryName }}</dd>
+          </div>
+          @if (item.continent) {
+            <div>
+              <dt>Continente</dt>
+              <dd>{{ item.continent }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Coordenadas</dt>
+            <dd>
+              {{ formatCoordinates(item.lat, item.lng) }}
+              @if (item.lat !== null && item.lng !== null) {
+                · <a [href]="mapUrl(item.lat, item.lng)" target="_blank" rel="noopener">ver no mapa ↗</a>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Tipo</dt>
+            <dd>{{ item.types.length ? item.types.map(typeLabel).join(', ') : 'Não informado' }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{{ statusLabel(item.status) }}</dd>
+          </div>
+          <div>
+            <dt>Fundação</dt>
+            <dd>{{ item.established ?? 'Não informada' }}</dd>
+          </div>
+          @if (item.domains.length) {
+            <div>
+              <dt>Domínios</dt>
+              <dd>{{ item.domains.join(', ') }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (item.relationships.length) {
+          <h3>Relações</h3>
+          <ul class="relations">
+            @for (rel of item.relationships; track rel.id + rel.type) {
+              <li>
+                <span class="badge badge--soft">{{ relationshipLabel(rel.type) }}</span>
+                <a [href]="rel.id" target="_blank" rel="noopener">{{ rel.label }}</a>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="card__actions">
+          <button
+            type="button"
+            class="btn"
+            [class.btn--saved]="favoritesService.isFavorite(item.id)"
+            (click)="toggleFavorite(item)"
+          >
+            {{ favoritesService.isFavorite(item.id) ? '★ Favorita' : '☆ Favoritar' }}
+          </button>
+          @if (item.website; as site) {
+            <a class="btn btn--link" [href]="site" target="_blank" rel="noopener">Site institucional ↗</a>
+          }
+          @if (item.wikipedia; as wiki) {
+            <a class="btn btn--link" [href]="wiki" target="_blank" rel="noopener">Wikipédia ↗</a>
+          }
+        </div>
+      </aside>
+    }
+  </div>
+</main>
