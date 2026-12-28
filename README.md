@@ -1,36 +1,33 @@
-# Marés NOAA 🌊
+# ROR Instituições 🏛️
 
-Monitor de tábua de marés e previsões oceânicas construído com **Angular 22** e dados reais da API pública [NOAA Tides & Currents](https://tidesandcurrents.noaa.gov/api/). Escolha estações costeiras, veja preamares e baixa-mares, acompanhe o gráfico SVG de altura da maré e salve estações favoritas.
+Diretório global de universidades e centros de pesquisa construído com **Angular 22** e dados reais da API pública do [Research Organization Registry (ROR)](https://ror.org/). Busque organizações de pesquisa, filtre por país e tipo, veja a ficha institucional com links, coordenadas e relações, e salve instituições favoritas.
 
-![Captura de tela do Marés NOAA](docs/screenshot.png)
+![Captura de tela do ROR Instituições](docs/screenshot.png)
 
 ## Funcionalidades
 
-- 🌊 Previsões de altura da maré (a cada 6 minutos) para estações costeiras dos EUA e territórios
-- 📍 Estações em destaque (San Francisco, Nova York, Boston, Miami, Honolulu, Seattle...) e lista completa com busca por nome/ID e filtro por estado
-- 📅 Períodos: hoje, amanhã e próximos 3 dias; fuso horário local da estação ou UTC
-- 📈 Gráfico SVG de altura da maré com marcadores de preamar e baixa-mar
-- 📋 Tábua de marés com preamares e baixa-mares, horários e alturas em metros (datum MLLW)
-- 📊 Resumo com maior/menor altura, amplitude, próximo evento e nível de água observado mais recente
-- ★ Estações favoritas salvas no `localStorage`
+- 🔎 Busca por nome, sigla ou termo no registro ROR, com paginação de 20 instituições
+- 🌍 Filtro por país e por tipo de organização (ensino, saúde, financiador, instalação de pesquisa...), usando as facetas retornadas pela API
+- 🏷️ Sugestões rápidas de busca e refinamento local da página por nome, sigla, cidade ou país
+- 🏳️ Cartões com bandeira, sigla, cidade, país, tipos e ano de fundação
+- 📄 Ficha institucional: ROR ID, localização, continente, coordenadas (com link para o OpenStreetMap), status, domínios, nomes alternativos e relações com outras organizações
+- 🔗 Links institucionais (site oficial, Wikipédia e registro ROR)
+- ★ Instituições favoritas salvas no `localStorage`, com página própria, filtros por texto e país, remoção e limpeza com confirmação
 - ⏳ Estados de carregamento, erro com "Tentar novamente" e estados vazios
 - 📱 Layout responsivo e acessível
 
-## APIs utilizadas
+## API utilizada
 
-- `GET https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?...&station=...&product=predictions&datum=MLLW&units=metric&format=json` — curva de previsão
-- `GET ...datagetter?...&product=predictions&interval=hilo` — preamares e baixa-mares
-- `GET ...datagetter?date=latest&station=...&product=water_level` — nível observado mais recente
-- `GET https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions` — lista de estações
+- `GET https://api.ror.org/organizations?query=...` — busca de organizações
+- `GET https://api.ror.org/organizations?query=...&filter=country.country_code:BR,types:education&page=2` — filtros e paginação
 
 Nenhuma chave de API é necessária.
 
 ## Stack tecnológica
 
-- **Angular 22.3.4** (componentes standalone, Signals, `computed`, `@if`/`@for`, `inject()`, rota com lazy loading)
+- **Angular 22.3.4** (componentes standalone, Signals, `computed`, `@if`/`@for`, `inject()`, rotas com lazy loading)
 - **TypeScript** em modo estrito, **SCSS** e **Reactive Forms**
-- **HttpClient** (`provideHttpClient()`) com `forkJoin`
-- **SVG** gerado a partir dos dados (sem biblioteca de gráficos)
+- **HttpClient** (`provideHttpClient()`)
 - **ESLint** (`angular-eslint`)
 - **Vitest + jsdom** com HTTP mockado via `provideHttpClientTesting()`
 - **GitHub Actions** com Node 22 (lint, testes e build)
@@ -39,11 +36,13 @@ Nenhuma chave de API é necessária.
 
 ```
 src/app/
-├── models/                  # Tipos de previsões, extremos, estações e respostas
-├── pages/tides-page/        # Página principal (gráfico, tábua, estações, favoritas)
-├── services/                # TidesService (NOAA) e FavoriteStationsService (localStorage)
+├── models/                  # Tipos de organizações, facetas e respostas do ROR
+├── pages/
+│   ├── directory-page/      # Busca, filtros, cartões, paginação e ficha institucional
+│   └── favorites-page/      # Instituições favoritas
+├── services/                # RorService (API) e FavoritesService (localStorage)
 ├── testing/                 # Fixtures usadas nos testes
-└── utils/                   # Períodos, estatísticas, filtros e geometria do gráfico SVG
+└── utils/                   # Mapeamento, rótulos em pt-BR, coordenadas, filtros e formatação
 ```
 
 ## Como executar
