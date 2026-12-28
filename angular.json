@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "angular-noaa-tides": {
+    "angular-ror-institutes": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -60,10 +60,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "angular-noaa-tides:build:production"
+              "buildTarget": "angular-ror-institutes:build:production"
             },
             "development": {
-              "buildTarget": "angular-noaa-tides:build:development"
+              "buildTarget": "angular-ror-institutes:build:development"
             }
           },
           "defaultConfiguration": "development"
